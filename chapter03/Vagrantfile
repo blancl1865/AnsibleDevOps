@@ -1,0 +1,56 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+VAGRANTFILE_API_VERSION = "2"
+
+Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
+  # General Vagrant VM configuration settings
+  #config.vm.box = "oraclelinux/9-aarch64"
+  #config.vm.box = "bento/ubuntu-22.04-arm64"
+  config.vm.box = "starboard/ubuntu-arm64-20.04.5"
+  config.vm.box_version = "20221120.20.40.0"
+  config.vm.box_download_insecure = true
+  config.ssh.insert_key = false
+  config.vm.boot_timeout = 600
+
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  #config.vm.provider :virtualbox do |vb|
+  #  vb.memory = 512
+  #  vb.linked_clone = true
+  #  vb.gui = true
+  config.vm.provider "vmware_fusion" do |vmware|
+    vmware.memory = 512
+    vmware.linked_clone = false
+
+    vmware.gui = true
+    vmware.allowlist_verified = true 
+
+    vmware.vmx["ethernet0.virtualdev"] = "vmxnet3"
+    #vmware.vmx["ethernet0.pcislotnumber"] = "33"
+
+    # Fixes the ethernet slot number warnings on Apple Silicon
+    vmware.vmx["ethernet0.pcislotnumber"] = "160"
+    vmware.vmx["ethernet1.pcislotnumber"] = "224"
+
+    # Uses the public loopback for SSH connections to avoid "Waiting for address" hangs
+    vmware.ssh_info_public = true
+  end
+
+  # Application server 1.
+  config.vm.define "app1" do |app|
+    app.vm.hostname = "orc-app1.test"
+    #app.vm.network "private_network", type: "dhcp"
+  end
+
+  # Application server 2.
+  config.vm.define "app2" do |app|
+    app.vm.hostname = "orc-app2.test"
+    #app.vm.network "private_network", type: "dhcp"
+  end
+
+  # Database server.
+  config.vm.define "db" do |db|
+    db.vm.hostname = "orc-db.test"
+    #db.vm.network "private_network", type: "dhcp"
+  end
+end
