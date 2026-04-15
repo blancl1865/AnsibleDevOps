@@ -1,0 +1,29 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+VAGRANTFILE_API_VERSION = "2"
+
+Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
+  config.vm.box = "gutehall/ubuntu24-04"
+  config.vm.box_version = "2025.02.20"
+  config.vm.hostname = "drupal.test"
+  #config.vm.network :private_network, ip: "192.168.55.55"
+  config.ssh.insert_key = false
+  config.vm.box_download_insecure = true
+  config.vm.boot_timeout = 600
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "vmware_fusion" do |vmware|
+    vmware.memory = 2048
+    vmware.linked_clone = false
+
+    vmware.gui = true
+    vmware.allowlist_verified = true 
+  end
+
+  # Ansible provisioner.
+  config.vm.provision :ansible do |ansible|
+    ansible.playbook = "playbook.yml"
+    ansible.compatibility_mode = "2.0"
+  end
+end
