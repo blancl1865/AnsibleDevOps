@@ -1,0 +1,9 @@
+---
+## role is invalid at the top level 
+##roles:
+  - src: geerlingguy.mysql
+  - src: geerlingguy.apache
+  - src: geerlingguy.php
+  - src: geerlingguy.php-mysql
+  - src: geerlingguy.java
+  - src: geerlingguy.solr
